@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kinetiqa — מסתובב מכוח האור</title>
+<meta name="description" content="כדורי MOVA. מסתובבים מכוח האור וכוח כדור הארץ. ללא סוללות. ללא חוטים. ללא תחזוקה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Assistant:wght@200;300;400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+
+/* ─── TOKENS ─── */
+:root {
+  --blk:   #050505;
+  --dark:  #0a0a0a;
+  --panel: #101010;
+  --cream: #f3f0ea;
+  --white: #ffffff;
+  --gold:  #b8954e;
+  --gold2: #d4aa68;
+  --ink:   #131210;
+  --mid:   #58544f;
+  --muted: #97928d;
+  --bdr:   #ddd8ce;
+  --bg:    #f8f5ef;
+  --bgd:   #f0ede6;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  cursor: none;
+}
+html[lang="he"] body { font-family: 'Assistant', sans-serif; }
+a { color: inherit; text-decoration: none; cursor: none; }
+img { display: block; max-width: 100%; }
+button { cursor: none; font-family: inherit; }
+
+/* ─── LANG ─── */
+html[lang="he"] .en { display: none !important; }
+html[lang="en"] .he { display: none !important; }
+
+/* Hebrew font overrides — every text element */
+html[lang="he"] h1,
+html[lang="he"] h2,
+html[lang="he"] h3,
+html[lang="he"] h4,
+html[lang="he"] p,
+html[lang="he"] span,
+html[lang="he"] a,
+html[lang="he"] button,
+html[lang="he"] li { font-family: 'Assistant', sans-serif; }
+
+/* ─── SCROLL PROGRESS ─── */
+#spb {
+  position: fixed; right: 0; top: 0; bottom: 0; z-index: 800;
+  width: 2px; background: rgba(184,149,78,0.06);
+}
+#spf { width: 100%; background: var(--gold); height: 0%; transition: height 0.1s linear; }
+html[dir="rtl"] #spb { right: auto; left: 0; }
+
+/* ─── PAGE INTRO ─── */
+#intro {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--blk);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 1rem;
+  transition: opacity 0.8s cubic-bezier(0.76,0,0.24,1), visibility 0.8s;
+}
+#intro.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; font-weight: 400; font-style: italic;
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0; transform: translateY(8px);
+  animation: introIn 1s cubic-bezier(0.22,1,0.36,1) 0.2s forwards;
+}
+.intro-sub {
+  font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(184,149,78,0.35);
+  opacity: 0;
+  animation: introIn 0.8s cubic-bezier(0.22,1,0.36,1) 0.6s forwards;
+}
+html[lang="he"] .intro-sub { font-family: 'Assistant', sans-serif; }
+@keyframes introIn { to { opacity: 1; transform: none; } }
+
+/* ─── CURSOR ─── */
+#c-dot, #c-ring {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 10000;
+  will-change: transform;
+}
+#c-dot {
+  width: 6px; height: 6px;
+  background: var(--gold); border-radius: 50%;
+  margin: -3px 0 0 -3px;
+}
+#c-ring {
+  width: 34px; height: 34px;
+  border: 1px solid rgba(184,149,78,0.5); border-radius: 50%;
+  margin: -17px 0 0 -17px;
+  transition: width 0.3s cubic-bezier(0.22,1,0.36,1),
+              height 0.3s cubic-bezier(0.22,1,0.36,1),
+              opacity 0.3s, border-color 0.3s;
+}
+body.hov #c-ring { width: 52px; height: 52px; border-color: rgba(184,149,78,0.8); }
+body.dk #c-dot { background: rgba(243,240,234,0.9); }
+body.dk #c-ring { border-color: rgba(243,240,234,0.3); }
+body.dk.hov #c-ring { border-color: rgba(243,240,234,0.7); }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  height: 72px; padding: 0 5.5%;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
+  border-bottom: 1px solid transparent;
+  background: linear-gradient(to bottom, rgba(5,5,5,0.72) 0%, rgba(5,5,5,0) 100%);
+  backdrop-filter: blur(0px);
+}
+nav.solid {
+  background: rgba(248,245,239,0.97);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom-color: var(--bdr);
+  box-shadow: 0 1px 32px rgba(0,0,0,0.06);
+}
+.nav-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.28rem; font-weight: 400; font-style: italic;
+  letter-spacing: 0.06em;
+  color: var(--cream); transition: color 0.4s;
+}
+nav.solid .nav-mark { color: var(--ink); }
+.nav-links {
+  display: flex; gap: 3rem; list-style: none;
+  font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 400;
+}
+html[lang="he"] .nav-links { font-family: 'Assistant', sans-serif; font-weight: 500; font-size: 0.95rem; letter-spacing: 0.05em; }
+nav:not(.solid) .nav-links a { color: rgba(243,240,234,0.82); transition: color 0.2s; }
+nav:not(.solid) .nav-links a:hover { color: var(--white); }
+nav.solid .nav-links a { color: var(--mid); transition: color 0.2s; }
+nav.solid .nav-links a:hover { color: var(--ink); }
+.nav-r { display: flex; align-items: center; gap: 1.4rem; }
+.lang-btn {
+  background: none; border: none;
+  font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 0.2rem 0; border-bottom: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+nav:not(.solid) .lang-btn { color: rgba(243,240,234,0.78); }
+nav:not(.solid) .lang-btn:hover { color: var(--white); border-bottom-color: rgba(243,240,234,0.7); }
+nav.solid .lang-btn { color: var(--mid); }
+nav.solid .lang-btn:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.nav-shop {
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.6rem 1.6rem;
+  border: 1px solid rgba(243,240,234,0.3);
+  color: rgba(243,240,234,0.88);
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
+}
+html[lang="he"] .nav-shop { font-family: 'Assistant', sans-serif; font-size: 0.9rem; letter-spacing: 0.05em; }
+nav:not(.solid) .nav-shop:hover { background: rgba(243,240,234,0.10); border-color: rgba(243,240,234,0.75); color: var(--white); }
+nav.solid .nav-shop { border-color: var(--ink); color: var(--ink); }
+nav.solid .nav-shop:hover { background: var(--ink); color: var(--cream); }
+
+/* ─── HERO ─── */
+#hero {
+  background: var(--dark);
+  min-height: 100svh;
+  display: grid; grid-template-columns: 52% 48%;
+  position: relative; overflow: hidden;
+}
+.hero-l {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 160px 0 120px 5.5%;
+  position: relative; z-index: 2;
+}
+.hero-tag {
+  font-size: 0.58rem; letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 2.6rem;
+  display: flex; align-items: center; gap: 1rem;
+  opacity: 0; animation: aUp 0.9s cubic-bezier(0.22,1,0.36,1) 1.3s forwards;
+}
+html[lang="he"] .hero-tag { font-family: 'Assistant', sans-serif; letter-spacing: 0.06em; }
+.hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--gold); flex-shrink: 0; }
+.hero-h {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400; line-height: 0.96;
+  color: var(--cream); margin-bottom: 2.6rem;
+  font-size: clamp(4.5rem, 7.5vw, 9rem);
+}
+html[lang="he"] .hero-h {
+  font-family: 'Assistant', sans-serif;
+  font-weight: 200;
+  font-size: clamp(3.8rem, 7vw, 8rem);
+  line-height: 1.05;
+}
+.hero-h em { color: var(--gold); font-style: italic; display: block; }
+html[lang="he"] .hero-h em { font-style: normal; font-weight: 300; }
+
+/* line reveal */
+.lw { overflow: hidden; display: block; }
+.li { display: block; transform: translateY(110%); transition: transform 1.1s cubic-bezier(0.22,1,0.36,1); }
+.la .lw:nth-child(1) .li { transform: translateY(0); transition-delay: 1.2s; }
+.la .lw:nth-child(2) .li { transform: translateY(0); transition-delay: 1.38s; }
+.la .lw:nth-child(3) .li { transform: translateY(0); transition-delay: 1.56s; }
+
+.hero-sub {
+  font-size: 0.9rem; font-weight: 300; line-height: 2.0;
+  color: rgba(243,240,234,0.32); max-width: 420px; margin-bottom: 3rem;
+  opacity: 0; animation: aUp 0.9s cubic-bezier(0.22,1,0.36,1) 1.7s forwards;
+}
+html[lang="he"] .hero-sub { font-family: 'Assistant', sans-serif; font-size: 1rem; line-height: 1.9; letter-spacing: 0; }
+.hero-btns {
+  display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap;
+  opacity: 0; animation: aUp 0.9s cubic-bezier(0.22,1,0.36,1) 1.85s forwards;
+}
+@keyframes aUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.btn-fill {
+  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.13em; text-transform: uppercase;
+  padding: 0.95rem 2.6rem; background: var(--gold); color: var(--dark);
+  border: none; display: inline-block;
+  transition: background 0.3s, transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s;
+}
+html[lang="he"] .btn-fill { font-family: 'Assistant', sans-serif; font-size: 0.9rem; letter-spacing: 0.04em; }
+.btn-fill:hover { background: var(--gold2); transform: translateY(-3px); box-shadow: 0 12px 36px rgba(184,149,78,0.28); }
+.btn-ghost-hero {
+  font-size: 0.68rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(243,240,234,0.38); background: none; border: none;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  transition: color 0.2s, gap 0.3s;
+}
+html[lang="he"] .btn-ghost-hero { font-family: 'Assistant', sans-serif; font-size: 0.88rem; letter-spacing: 0.02em; }
+.btn-ghost-hero::after { content: '\2192'; font-size: 0.85rem; transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+html[dir="rtl"] .btn-ghost-hero::after { content: '\2190'; }
+.btn-ghost-hero:hover { color: var(--cream); }
+.btn-ghost-hero:hover::after { transform: translateX(5px); }
+html[dir="rtl"] .btn-ghost-hero:hover::after { transform: translateX(-5px); }
+
+.hero-r {
+  position: relative; overflow: hidden;
+  opacity: 0; animation: aFade 1.4s cubic-bezier(0.22,1,0.36,1) 0.8s forwards;
+}
+@keyframes aFade { to { opacity: 1; } }
+.hero-r img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); will-change: transform; }
+.hero-r::before {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to right, var(--dark) 0%, rgba(10,10,10,0.3) 55%, transparent 100%);
+}
+html[dir="ltr"] .hero-r::before {
+  background: linear-gradient(to left, var(--dark) 0%, rgba(10,10,10,0.3) 55%, transparent 100%);
+}
+.hero-r::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+  height: 50%; background: linear-gradient(transparent, var(--dark));
+}
+#hero::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
+  height: 80px; background: linear-gradient(var(--dark), var(--bg));
+}
+
+.hero-stats {
+  position: absolute; bottom: 80px; right: 5.5%; z-index: 5;
+  display: flex; gap: 3rem;
+  opacity: 0; animation: aUp 0.9s cubic-bezier(0.22,1,0.36,1) 2.0s forwards;
+}
+html[dir="ltr"] .hero-stats { right: auto; left: 5.5%; }
+.hs-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem; font-weight: 400; color: var(--cream); display: block; line-height: 1;
+}
+.hs-l {
+  font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(243,240,234,0.38); display: block; margin-top: 0.4rem;
+}
+html[lang="he"] .hs-l { font-family: 'Assistant', sans-serif; letter-spacing: 0.04em; }
+
+/* ─── MARQUEE ─── */
+.mar-wrap { background: var(--blk); overflow: hidden; padding: 0.85rem 0; border-top: 1px solid rgba(255,255,255,0.03); }
+.mar-track { display: flex; width: max-content; animation: mar 42s linear infinite; }
+.mi { font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(243,240,234,0.18); padding: 0 2.8rem; white-space: nowrap; }
+html[lang="he"] .mi { font-family: 'Assistant', sans-serif; letter-spacing: 0.06em; }
+.ms { font-size: 0.5rem; color: rgba(184,149,78,0.3); align-self: center; }
+@keyframes mar { to { transform: translateX(-50%); } }
+
+/* ─── STATEMENT SECTION ─── */
+#stm { background: var(--blk); padding: 180px 0; text-align: center; }
+.stm-wrap { max-width: 940px; margin: 0 auto; padding: 0 5.5%; }
+.stm-txt {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 5.5vw, 5.6rem);
+  font-weight: 400; font-style: italic;
+  line-height: 1.45; color: var(--cream); display: block;
+}
+html[lang="he"] .stm-txt {
+  font-family: 'Assistant', sans-serif;
+  font-weight: 200; font-style: normal;
+  font-size: clamp(2.2rem, 4.5vw, 4.2rem);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+.stm-since {
+  display: block; font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(243,240,234,0.18); margin-top: 4rem;
+}
+
+/* ─── SECTION BASICS ─── */
+section { position: relative; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 5.5%; }
+.sec { padding: 140px 0; }
+.sec-sm { padding: 90px 0; }
+.eyebrow {
+  font-size: 0.68rem; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--gold); display: block; margin-bottom: 1.5rem; font-weight: 500;
+}
+html[lang="he"] .eyebrow { font-family: 'Assistant', sans-serif; letter-spacing: 0.06em; font-weight: 600; font-size: 0.82rem; }
+.sec-h {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  font-weight: 400; line-height: 1.1; color: var(--ink);
+}
+html[lang="he"] .sec-h {
+  font-family: 'Assistant', sans-serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.2;
+}
+.sec-h em { font-style: italic; color: var(--mid); }
+.sec-sub {
+  font-size: 0.88rem; font-weight: 300; color: var(--mid); line-height: 1.9; max-width: 500px;
+  margin-top: 1.2rem;
+}
+html[lang="he"] .sec-sub { font-family: 'Assistant', sans-serif; font-size: 1rem; line-height: 1.8; }
+.rule { width: 36px; height: 1px; background: var(--gold); margin: 1.8rem 0; }
+.rule-c { margin: 1.8rem auto; }
+.tc { text-align: center; }
+.tc .sec-sub { margin: 0 auto; margin-top: 1.2rem; }
+
+/* ─── HOW IT WORKS ─── */
+#how { background: var(--white); border-bottom: 1px solid var(--bdr); }
+.how-hd { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-bottom: 6rem; }
+.how-hd-r { display: flex; align-items: flex-end; }
+.how-hd-r p { font-size: 0.88rem; font-weight: 300; color: var(--mid); line-height: 1.95; max-width: 380px; }
+html[lang="he"] .how-hd-r p { font-family: 'Assistant', sans-serif; font-size: 1rem; line-height: 1.8; }
+
+/* GLOBE DISPLAY */
+.globe-stage {
+  width: 340px; height: 340px;
+  position: relative; margin: 0 auto 6rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.globe-photo {
+  width: 280px; height: 280px;
+  border-radius: 50%; overflow: hidden;
+  position: relative; z-index: 2;
+  box-shadow:
+    0 0 0 2px rgba(184,149,78,0.25),
+    0 40px 90px rgba(0,0,0,0.22),
+    0 10px 30px rgba(0,0,0,0.12);
+}
+.globe-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  display: block;
+}
+.g-orbit-1 {
+  position: absolute; inset: -20px; border-radius: 50%;
+  border: 1px solid rgba(184,149,78,0.2);
+  animation: gOrb1 18s linear infinite;
+}
+.g-orbit-2 {
+  position: absolute; inset: -44px; border-radius: 50%;
+  border: 1px solid rgba(184,149,78,0.07);
+  animation: gOrb1 32s linear infinite reverse;
+}
+.g-dot {
+  position: absolute; top: -5px; left: calc(50% - 5px);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 14px rgba(184,149,78,0.7);
+}
+.g-dot2 {
+  position: absolute; bottom: -4px; left: calc(50% - 4px);
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(184,149,78,0.4);
+}
+@keyframes gOrb1 { to { transform: rotate(360deg); } }
+
+.how-cols { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid var(--bdr); }
+.how-col { padding: 3rem 3.5rem 3rem 0; }
+html[dir="rtl"] .how-col { padding: 3rem 0 3rem 3.5rem; }
+.how-col + .how-col { padding-left: 3.5rem; border-left: 1px solid var(--bdr); }
+html[dir="rtl"] .how-col + .how-col { padding-left: 0; padding-right: 3.5rem; border-left: none; border-right: 1px solid var(--bdr); }
+.how-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem; font-weight: 400; font-style: italic;
+  color: rgba(221,216,206,0.8); display: block; line-height: 1; margin-bottom: 1.6rem;
+}
+.how-t {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 400; color: var(--ink); margin-bottom: 0.8rem;
+}
+html[lang="he"] .how-t { font-family: 'Assistant', sans-serif; font-weight: 500; font-size: 1.05rem; }
+.how-d { font-size: 0.83rem; font-weight: 300; color: var(--mid); line-height: 1.9; }
+html[lang="he"] .how-d { font-family: 'Assistant', sans-serif; font-size: 0.95rem; line-height: 1.8; }
+
+/* ─── PRODUCTS ─── */
+#products { background: var(--bg); }
+.prod-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 4rem; }
+
+.pcard {
+  background: var(--white); border: 1px solid var(--bdr);
+  position: relative; overflow: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+.pcard-hover-base { border-color: rgba(184,149,78,0.4); box-shadow: 0 16px 60px rgba(0,0,0,0.07); }
+.pcard-flag {
+  position: absolute; top: 1.2rem; right: 1.2rem; z-index: 4;
+  font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0.28rem 0.85rem; background: var(--ink); color: var(--cream); font-weight: 500;
+}
+html[lang="he"] .pcard-flag { font-family: 'Assistant', sans-serif; letter-spacing: 0.04em; font-size: 0.75rem; }
+html[dir="rtl"] .pcard-flag { right: auto; left: 1.2rem; }
+.pcard.feat .pcard-flag { background: var(--gold); color: var(--dark); }
+.pcard-img { height: 360px; overflow: hidden; background: var(--dark); position: relative; }
+.pcard-img img,
+.pcard-img video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+.pcard:hover .pcard-img img,
+.pcard:hover .pcard-img video { transform: scale(1.04); }
+.pcard-body { padding: 1.8rem; }
+.pcard-line {
+  font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); display: block; margin-bottom: 0.5rem;
+}
+html[lang="he"] .pcard-line { font-family: 'Assistant', sans-serif; letter-spacing: 0.06em; font-size: 0.75rem; }
+.pcard-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem; font-weight: 400; color: var(--ink); margin-bottom: 0.5rem;
+}
+html[lang="he"] .pcard-name { font-family: 'Assistant', sans-serif; font-weight: 500; font-size: 1.1rem; }
+.pcard-desc { font-size: 0.8rem; font-weight: 300; color: var(--mid); line-height: 1.8; margin-bottom: 1.7rem; }
+html[lang="he"] .pcard-desc { font-family: 'Assistant', sans-serif; font-size: 0.92rem; }
+.pcard-ft { display: flex; align-items: center; justify-content: space-between; }
+.pcard-pr {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem; font-weight: 400; color: var(--ink);
+}
+.pcard-btn {
+  font-size: 0.64rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.6rem 1.4rem; border: 1px solid var(--ink); background: none; color: var(--ink);
+  display: inline-block; transition: background 0.22s, color 0.22s;
+}
+html[lang="he"] .pcard-btn { font-family: 'Assistant', sans-serif; font-size: 0.85rem; letter-spacing: 0.04em; }
+.pcard-btn:hover { background: var(--ink); color: var(--cream); }
+
+/* ─── VIDEO ─── */
+#vid { background: var(--dark); overflow: hidden; }
+.vid-wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 6rem; align-items: center; }
+.vid-txt .sec-h { color: var(--cream); }
+.vid-txt .sec-sub { color: rgba(243,240,234,0.55); }
+.vid-txt .eyebrow { color: var(--gold); }
+.vid-txt .rule { background: var(--gold); }
+.vid-pts { margin-top: 2.4rem; }
+.vid-pt {
+  font-size: 0.88rem; font-weight: 300;
+  color: rgba(243,240,234,0.62); padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 1rem;
+}
+html[lang="he"] .vid-pt { font-family: 'Assistant', sans-serif; font-size: 0.95rem; }
+.vid-pt::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.vid-frame {
+  aspect-ratio: 3/4; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+  position: relative;
+  box-shadow: 0 0 80px rgba(184,149,78,0.12), 0 40px 100px rgba(0,0,0,0.5);
+}
+.vid-frame video {
+  width: 100%; height: 100%; object-fit: cover;
+  display: block; border: none;
+}
+
+/* ─── OCCASIONS ─── */
+#occ { background: var(--white); border-top: 1px solid var(--bdr); border-bottom: 1px solid var(--bdr); }
+.occ-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  margin-top: 4rem;
+  border-top: 1px solid var(--bdr);
+  border-right: 1px solid var(--bdr);
+}
+html[dir="rtl"] .occ-grid { border-right: none; border-left: 1px solid var(--bdr); }
+.oc {
+  padding: 2.6rem 2.2rem;
+  border-bottom: 1px solid var(--bdr);
+  border-left: 1px solid var(--bdr);
+  transition: background 0.3s;
+}
+html[dir="rtl"] .oc { border-left: none; border-right: 1px solid var(--bdr); }
+.oc:hover { background: var(--bg); }
+.oc-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem; font-weight: 400; font-style: italic;
+  color: var(--bdr); display: block; margin-bottom: 1.2rem; line-height: 1;
+}
+.oc-t {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; font-weight: 400; color: var(--ink); margin-bottom: 0.55rem;
+}
+html[lang="he"] .oc-t { font-family: 'Assistant', sans-serif; font-weight: 500; font-size: 1rem; }
+.oc-d { font-size: 0.8rem; font-weight: 300; color: var(--mid); line-height: 1.8; }
+html[lang="he"] .oc-d { font-family: 'Assistant', sans-serif; font-size: 0.92rem; }
+.oc-p { font-size: 0.65rem; color: var(--gold); margin-top: 1rem; letter-spacing: 0.06em; font-weight: 500; display: block; }
+html[lang="he"] .oc-p { font-family: 'Assistant', sans-serif; font-size: 0.85rem; letter-spacing: 0.02em; }
+
+/* ─── TESTIMONIALS ─── */
+#rev { background: var(--bg); }
+.rev-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 4rem; }
+.rc { background: var(--white); border: 1px solid var(--bdr); padding: 2.6rem; transition: box-shadow 0.3s, transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+.rc:hover { box-shadow: 0 8px 40px rgba(0,0,0,0.05); transform: translateY(-2px); }
+.rc-q {
+  font-family: 'Playfair Display', serif;
+  font-size: 4.5rem; font-weight: 400; font-style: italic;
+  color: rgba(184,149,78,0.14); line-height: 0.7; display: block; margin-bottom: 1.3rem;
+}
+.rc-txt {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.97rem; font-style: italic; font-weight: 400;
+  color: var(--ink); line-height: 1.8; margin-bottom: 1.7rem;
+}
+html[lang="he"] .rc-txt { font-family: 'Assistant', sans-serif; font-style: normal; font-size: 1rem; font-weight: 400; line-height: 1.75; }
+.rc-rule { width: 24px; height: 1px; background: var(--gold); margin-bottom: 1rem; }
+.rc-by { font-size: 0.75rem; color: var(--muted); }
+html[lang="he"] .rc-by { font-family: 'Assistant', sans-serif; font-size: 0.85rem; }
+.rc-by strong { color: var(--ink); font-weight: 500; }
+
+/* ─── B2B ─── */
+#b2b { background: var(--dark); }
+.b2b-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 7rem; align-items: start; }
+.b2b-l .sec-h { color: var(--cream); }
+.b2b-l .eyebrow { color: var(--gold); }
+.b2b-l .rule { background: var(--gold); }
+.b2b-pts { margin-top: 1.8rem; }
+.b2b-pt {
+  font-size: 0.88rem; font-weight: 300;
+  color: rgba(243,240,234,0.6); padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 1rem;
+}
+html[lang="he"] .b2b-pt { font-family: 'Assistant', sans-serif; font-size: 0.95rem; }
+.b2b-pt::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.b2b-r {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  padding: 3.2rem;
+}
+.b2b-prc {
+  font-family: 'Playfair Display', serif;
+  font-size: 4.5rem; font-weight: 400; color: var(--cream); line-height: 1; display: block;
+}
+.b2b-prc-note {
+  font-size: 0.66rem; color: rgba(243,240,234,0.2); letter-spacing: 0.08em;
+  margin-top: 0.5rem; display: block;
+}
+html[lang="he"] .b2b-prc-note { font-family: 'Assistant', sans-serif; font-size: 0.88rem; letter-spacing: 0.02em; }
+.b2b-div { width: 100%; height: 1px; background: rgba(255,255,255,0.06); margin: 2.6rem 0; }
+.b2b-act { display: flex; flex-direction: column; gap: 0.9rem; }
+.b2b-btn {
+  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.13em; text-transform: uppercase;
+  padding: 1.05rem; background: var(--gold); color: var(--dark); border: none;
+  text-align: center; display: block; transition: background 0.25s, box-shadow 0.25s;
+}
+html[lang="he"] .b2b-btn { font-family: 'Assistant', sans-serif; font-size: 0.95rem; letter-spacing: 0.04em; }
+.b2b-btn:hover { background: var(--gold2); box-shadow: 0 8px 30px rgba(184,149,78,0.25); }
+.b2b-ghost {
+  font-size: 0.66rem; font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase;
+  text-align: center; color: rgba(243,240,234,0.22); display: block; padding: 0.5rem;
+  transition: color 0.2s;
+}
+.b2b-ghost:hover { color: rgba(243,240,234,0.5); }
+
+/* ─── FINAL CTA ─── */
+#cta { background: var(--blk); border-top: 1px solid rgba(255,255,255,0.03); }
+.cta-inner { text-align: center; }
+.cta-h {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 400; color: var(--cream); line-height: 1.05; margin-bottom: 1rem;
+}
+html[lang="he"] .cta-h { font-family: 'Assistant', sans-serif; font-weight: 200; font-size: clamp(2.4rem,5vw,4.4rem); }
+.cta-sub { font-size: 0.88rem; color: rgba(243,240,234,0.42); margin-bottom: 4rem; letter-spacing: 0.06em; }
+html[lang="he"] .cta-sub { font-family: 'Assistant', sans-serif; font-size: 0.95rem; letter-spacing: 0.02em; }
+.pc-row { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
+.pc {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+  padding: 2.2rem 2.8rem; text-align: center; min-width: 195px;
+  transition: background 0.35s, border-color 0.35s, transform 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+.pc:hover, .pc.feat { background: rgba(184,149,78,0.07); border-color: rgba(184,149,78,0.3); }
+.pc:hover { transform: translateY(-4px); }
+.pc-sz {
+  font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); display: block; margin-bottom: 0.7rem;
+}
+html[lang="he"] .pc-sz { font-family: 'Assistant', sans-serif; font-size: 0.8rem; letter-spacing: 0.04em; }
+.pc-pr {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem; font-weight: 400; color: var(--cream); display: block; margin-bottom: 1.5rem;
+}
+.pc-b {
+  display: block; width: 100%; padding: 0.72rem;
+  font-size: 0.62rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  background: rgba(255,255,255,0.05); color: rgba(243,240,234,0.5);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
+}
+html[lang="he"] .pc-b { font-family: 'Assistant', sans-serif; font-size: 0.88rem; letter-spacing: 0.02em; }
+.pc-b:hover { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+.pc.feat .pc-b { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+.cta-note { font-size: 0.63rem; color: rgba(243,240,234,0.14); letter-spacing: 0.1em; }
+html[lang="he"] .cta-note { font-family: 'Assistant', sans-serif; font-size: 0.82rem; letter-spacing: 0.02em; }
+
+/* ─── FOOTER ─── */
+footer { background: var(--blk); padding: 5.5rem 5.5% 2.5rem; border-top: 1px solid rgba(255,255,255,0.04); }
+.ft-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 4rem; }
+.ft-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-weight: 400; font-style: italic;
+  letter-spacing: 0.07em; color: var(--cream); display: block; margin-bottom: 1.1rem;
+}
+.ft-brand p { font-size: 0.78rem; font-weight: 300; color: rgba(243,240,234,0.24); line-height: 1.85; max-width: 230px; }
+html[lang="he"] .ft-brand p { font-family: 'Assistant', sans-serif; font-size: 0.92rem; line-height: 1.75; }
+.ft-col h5 {
+  font-size: 0.54rem; letter-spacing: 0.24em; text-transform: uppercase;
+  color: rgba(243,240,234,0.16); margin-bottom: 1.4rem; font-weight: 500;
+}
+html[lang="he"] .ft-col h5 { font-family: 'Assistant', sans-serif; letter-spacing: 0.06em; font-size: 0.78rem; }
+.ft-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.ft-col ul a { font-size: 0.78rem; font-weight: 300; color: rgba(243,240,234,0.3); transition: color 0.2s; }
+html[lang="he"] .ft-col ul a { font-family: 'Assistant', sans-serif; font-size: 0.9rem; }
+.ft-col ul a:hover { color: var(--cream); }
+.ft-soc { display: flex; gap: 1.8rem; margin-bottom: 0.5rem; }
+.ft-soc a { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(243,240,234,0.26); transition: color 0.2s; }
+.ft-soc a:hover { color: var(--gold); }
+.ft-div { height: 1px; background: rgba(255,255,255,0.04); margin-bottom: 2rem; }
+.ft-bot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.64rem; color: rgba(243,240,234,0.14); }
+html[lang="he"] .ft-bot { font-family: 'Assistant', sans-serif; font-size: 0.8rem; }
+
+/* ─── HERO PARTICLES ─── */
+#heroCanvas {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; width: 100%; height: 100%;
+}
+
+/* ─── 3D CARD TILT ─── */
+.pcard { transform-style: preserve-3d; will-change: transform; }
+.pcard:hover {
+  border-color: rgba(184,149,78,0.4);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.13);
+  /* transform handled by JS mousemove */
+}
+
+/* ─── GRAIN OVERLAY ─── */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 9997; pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+}
+
+/* ─── MOUSE SPOTLIGHT ─── */
+.sec-spotlight {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  opacity: 0; transition: opacity 0.6s;
+}
+
+/* ─── GLOBE FLOAT ─── */
+@keyframes globeFloat {
+  0%, 100% { transform: translateY(0px); }
+  40%       { transform: translateY(-12px); }
+  70%       { transform: translateY(-7px); }
+}
+.globe-photo { animation: globeFloat 5.5s ease-in-out infinite; }
+
+/* ─── GOLD EYEBROW SHIMMER ─── */
+@keyframes shimmerGold {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+.eyebrow {
+  background: linear-gradient(90deg,
+    var(--gold) 0%, var(--gold) 30%,
+    var(--gold2) 43%, #f5d58a 50%,
+    var(--gold2) 57%, var(--gold) 70%, var(--gold) 100%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmerGold 6s linear infinite;
+}
+
+/* ─── B2B CONTACT BOX ─── */
+.b2b-contact-label {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.55rem; font-weight: 400; font-style: italic;
+  color: var(--cream); display: block; margin-bottom: 1rem; line-height: 1.25;
+}
+html[lang="he"] .b2b-contact-label { font-family: 'Assistant', sans-serif; font-weight: 300; font-style: normal; font-size: 1.4rem; }
+.b2b-contact-sub {
+  font-size: 0.84rem; color: rgba(243,240,234,0.42); line-height: 1.85; font-weight: 300;
+}
+html[lang="he"] .b2b-contact-sub { font-family: 'Assistant', sans-serif; font-size: 0.95rem; }
+
+/* ─── SCROLL REVEAL ─── */
+.rv {
+  opacity: 0; transform: translateY(44px); filter: blur(2px);
+  transition: opacity 1.1s cubic-bezier(0.16,1,0.3,1),
+              transform 1.1s cubic-bezier(0.16,1,0.3,1),
+              filter 1.0s cubic-bezier(0.16,1,0.3,1);
+}
+.rv.in { opacity: 1; transform: none; filter: blur(0px); }
+.rv1 { transition-delay: 0.15s; }
+.rv2 { transition-delay: 0.30s; }
+.rv3 { transition-delay: 0.45s; }
+
+/* ─── SECTION REVEAL ACCENT ─── */
+.sec-h-wrap { overflow: hidden; }
+.sec-h-inner { display: block; transform: translateY(100%); transition: transform 1.2s cubic-bezier(0.16,1,0.3,1); }
+.rv.in .sec-h-inner { transform: none; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 960px) {
+  #hero { grid-template-columns: 1fr; }
+  .hero-r { position: absolute; inset: 0; opacity: 0.12 !important; animation: none !important; }
+  .hero-l { padding: 120px 5.5% 110px; }
+  .hero-stats { position: relative; bottom: auto; left: auto; right: auto; margin-top: 2.8rem; justify-content: flex-start; gap: 2.5rem; }
+  html[dir="ltr"] .hero-stats { justify-content: flex-start; }
+  .how-hd { grid-template-columns: 1fr; gap: 1.5rem; }
+  .how-cols { grid-template-columns: 1fr; }
+  .how-col { padding: 2.2rem 0 !important; border-left: none !important; border-right: none !important; border-bottom: 1px solid var(--bdr); }
+  .globe-stage { width: 240px; height: 240px; margin-bottom: 4rem; }
+  .globe-sphere { width: 190px; height: 190px; }
+  .prod-grid { grid-template-columns: 1fr 1fr; }
+  .vid-wrap { grid-template-columns: 1fr; gap: 3rem; }
+  .vid-frame { aspect-ratio: 16/9; box-shadow: none; }
+  .occ-grid { grid-template-columns: 1fr 1fr; }
+  .rev-grid { grid-template-columns: 1fr; }
+  .b2b-wrap { grid-template-columns: 1fr; gap: 3rem; }
+  .ft-top { grid-template-columns: 1fr 1fr; }
+  .pc-row { flex-direction: column; align-items: center; }
+  .pc { min-width: 240px; width: 100%; max-width: 310px; }
+  .nav-links { display: none; }
+  #c-dot, #c-ring, #spb { display: none; }
+  body { cursor: auto; }
+  a, button { cursor: auto; }
+}
+@media (max-width: 640px) {
+  .prod-grid { grid-template-columns: 1fr; }
+  .occ-grid { grid-template-columns: 1fr; }
+  .ft-top { grid-template-columns: 1fr; }
+  .hero-h { font-size: clamp(2.8rem, 11vw, 4rem); }
+  html[lang="he"] .hero-h { font-size: clamp(2.5rem, 10vw, 3.6rem); }
+  .stm-txt { font-size: clamp(1.9rem, 7.5vw, 2.8rem); }
+  html[lang="he"] .stm-txt { font-size: clamp(1.7rem, 7vw, 2.5rem); }
+  #stm { padding: 110px 0; }
+  .sec { padding: 100px 0; }
+  .b2b-r { padding: 2rem; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div id="spb"><div id="spf"></div></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <span class="intro-mark">Kinetiqa</span>
+  <span class="intro-sub"><span class="he">מפיץ רשמי בישראל</span><span class="en">Official Distributor · Israel</span></span>
+</div>
+
+<!-- CURSOR -->
+<div id="c-dot"></div>
+<div id="c-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-mark">Kinetiqa</a>
+  <ul class="nav-links">
+    <li><a href="#how"><span class="he">איך זה עובד</span><span class="en">How It Works</span></a></li>
+    <li><a href="#products"><span class="he">האוסף</span><span class="en">Collection</span></a></li>
+    <li><a href="#occ"><span class="he">מתנות</span><span class="en">Gifts</span></a></li>
+    <li><a href="#b2b"><span class="he">עסקים</span><span class="en">Business</span></a></li>
+  </ul>
+  <div class="nav-r">
+    <button class="lang-btn" id="langBtn">EN</button>
+    <a href="#products" class="nav-shop"><span class="he">לחנות</span><span class="en">Shop</span></a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-l">
+    <p class="hero-tag">
+      <span class="he">מפיץ רשמי בישראל</span>
+      <span class="en">Official Distributor · Israel</span>
+    </p>
+    <h1 class="hero-h" id="heroH">
+      <span class="lw he"><span class="li">מסתובב</span></span>
+      <span class="lw he"><span class="li"><em>מכוח האור.</em></span></span>
+      <span class="lw en"><span class="li">Perpetual</span></span>
+      <span class="lw en"><span class="li"><em>motion.</em></span></span>
+    </h1>
+    <p class="hero-sub">
+      <span class="he">ללא סוללות. ללא חוטים. כוח האור וכוח כדור הארץ בלבד.</span>
+      <span class="en">No batteries. No cords. The power of light and Earth's magnetic field. Nothing else.</span>
+    </p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-fill">
+        <span class="he">גלה את האוסף</span>
+        <span class="en">Discover the Collection</span>
+      </a>
+      <button class="btn-ghost-hero" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">
+        <span class="he">איך זה עובד</span>
+        <span class="en">How it works</span>
+      </button>
+    </div>
+  </div>
+  <div class="hero-r">
+    <img id="heroImg" src="https://www.movaglobes.com/cdn/shop/files/STE-C-29.jpg" alt="MOVA Globe" loading="eager">
+  </div>
+  <div class="hero-stats">
+    <div>
+      <span class="hs-n">0</span>
+      <span class="hs-l he">סוללות וחוטים</span>
+      <span class="hs-l en">Batteries / Cords</span>
+    </div>
+    <div>
+      <span class="hs-n">&#x221E;</span>
+      <span class="hs-l he">תנועה רציפה</span>
+      <span class="hs-l en">Perpetual Motion</span>
+    </div>
+    <div>
+      <span class="hs-n">30+</span>
+      <span class="hs-l he">שנות טכנולוגיה</span>
+      <span class="hs-l en">Years of Tech</span>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mar-wrap">
+  <div class="mar-track">
+    <span class="mi he">ללא סוללות</span><span class="ms">·</span>
+    <span class="mi he">ללא חוטים</span><span class="ms">·</span>
+    <span class="mi he">מסתובב מכוח האור</span><span class="ms">·</span>
+    <span class="mi he">מתנה שלא נשכחת</span><span class="ms">·</span>
+    <span class="mi he">בלעדי בישראל</span><span class="ms">·</span>
+    <span class="mi he">30 שנות טכנולוגיה</span><span class="ms">·</span>
+    <span class="mi en">No Batteries</span><span class="ms">·</span>
+    <span class="mi en">No Cords</span><span class="ms">·</span>
+    <span class="mi en">Light Powered</span><span class="ms">·</span>
+    <span class="mi en">Unforgettable Gift</span><span class="ms">·</span>
+    <span class="mi en">Exclusive in Israel</span><span class="ms">·</span>
+    <span class="mi en">Perpetual Motion</span><span class="ms">·</span>
+    <span class="mi he">ללא סוללות</span><span class="ms">·</span>
+    <span class="mi he">ללא חוטים</span><span class="ms">·</span>
+    <span class="mi he">מסתובב מכוח האור</span><span class="ms">·</span>
+    <span class="mi he">מתנה שלא נשכחת</span><span class="ms">·</span>
+    <span class="mi he">בלעדי בישראל</span><span class="ms">·</span>
+    <span class="mi he">30 שנות טכנולוגיה</span><span class="ms">·</span>
+    <span class="mi en">No Batteries</span><span class="ms">·</span>
+    <span class="mi en">No Cords</span><span class="ms">·</span>
+    <span class="mi en">Light Powered</span><span class="ms">·</span>
+    <span class="mi en">Unforgettable Gift</span><span class="ms">·</span>
+    <span class="mi en">Exclusive in Israel</span><span class="ms">·</span>
+    <span class="mi en">Perpetual Motion</span><span class="ms">·</span>
+  </div>
+</div>
+
+<!-- STATEMENT -->
+<section id="stm">
+  <div class="stm-wrap rv">
+    <span class="stm-txt he">
+      מסתובב מכוח האור.<br>
+      מכוח כדור הארץ.<br>
+      ומשום דבר אחר.
+    </span>
+    <span class="stm-txt en">
+      Powered by light.<br>
+      Powered by Earth.<br>
+      By nothing else.
+    </span>
+    <span class="stm-since">Since 1994</span>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="sec">
+  <div class="wrap">
+    <div class="how-hd">
+      <div class="rv">
+        <span class="eyebrow he">הסוד שבפנים</span>
+        <span class="eyebrow en">The Secret Inside</span>
+        <h2 class="sec-h">
+          <span class="he">מסתובב בכוח עצמו.</span>
+          <span class="en">Spinning by its own force.</span>
+        </h2>
+        <div class="rule"></div>
+      </div>
+      <div class="how-hd-r rv rv1">
+        <p>
+          <span class="he">שלושה עקרונות פיזיקה. שילוב שנראה בלתי אפשרי. אנרגיה שמגיעה מהאור ומהארץ עצמה.</span>
+          <span class="en">Three physics principles. A combination that looks impossible. Energy drawn from light and Earth itself.</span>
+        </p>
+      </div>
+    </div>
+    <div class="globe-stage rv">
+      <div class="g-orbit-1"><div class="g-dot"></div><div class="g-dot2"></div></div>
+      <div class="g-orbit-2"></div>
+      <div class="globe-photo">
+        <img src="https://www.movaglobes.com/cdn/shop/files/STE-C-29.jpg" alt="MOVA Globe" loading="lazy">
+      </div>
+    </div>
+    <div class="how-cols">
+      <div class="how-col rv">
+        <span class="how-num">I</span>
+        <h3 class="how-t"><span class="he">אנרגיית אור</span><span class="en">Light Energy</span></h3>
+        <p class="how-d">
+          <span class="he">תאים סולאריים מוסתרים קולטים כל מקור אור, טבעי או מלאכותי, וממירים אותו לאנרגיה.</span>
+          <span class="en">Hidden solar cells absorb any light source, natural or artificial, and convert it to energy.</span>
+        </p>
+      </div>
+      <div class="how-col rv rv1">
+        <span class="how-num">II</span>
+        <h3 class="how-t"><span class="he">שדה מגנטי</span><span class="en">Magnetic Field</span></h3>
+        <p class="how-d">
+          <span class="he">מגנטים של אדמות נדירות מרתמים את השדה המגנטי של כדור הארץ עצמו ויוצרים כוח סיבוב.</span>
+          <span class="en">Rare earth magnets harness Earth's own magnetic field and generate rotational torque.</span>
+        </p>
+      </div>
+      <div class="how-col rv rv2">
+        <span class="how-num">III</span>
+        <h3 class="how-t"><span class="he">שקט. תמיד.</span><span class="en">Silent · Effortless</span></h3>
+        <p class="how-d">
+          <span class="he">הקליפה החיצונית עומדת. הכדור הפנימי מסתובב. ללא רעש, ללא תחזוקה, ללא שום דבר נוסף.</span>
+          <span class="en">The outer shell stands. The inner globe spins. No noise, no maintenance, nothing more needed.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="sec">
+  <div class="wrap">
+    <div class="rv tc">
+      <span class="eyebrow he">האוסף</span>
+      <span class="eyebrow en">The Collection</span>
+      <h2 class="sec-h">
+        <span class="he">שלושה גדלים. מתנה אחת.</span>
+        <span class="en">Three sizes. One gift.</span>
+      </h2>
+      <div class="rule rule-c"></div>
+      <p class="sec-sub">
+        <span class="he">כל גודל עם בסיס אקרילי פרמיום ואריזת מתנה</span>
+        <span class="en">Every size includes a premium acrylic base and gift packaging</span>
+      </p>
+    </div>
+    <div class="prod-grid">
+      <div class="pcard rv">
+        <div class="pcard-img">
+          <video autoplay muted loop playsinline>
+            <source src="https://uk.movaglobes.store/cdn/shop/videos/c/vp/c9b81846b3564163b85ecc5b1fffef9f/c9b81846b3564163b85ecc5b1fffef9f.HD-720p-3.0Mbps-79604123.mp4?v=0" type="video/mp4">
+          </video>
+        </div>
+        <div class="pcard-body">
+          <span class="pcard-line"><span class="he">קלאסיק · 4.5"</span><span class="en">Classic · 4.5"</span></span>
+          <h3 class="pcard-name"><span class="he">כדור הארץ עם עננים</span><span class="en">Earth with Clouds</span></h3>
+          <p class="pcard-desc"><span class="he">תמונת לוויין אמיתית מ-NASA. הנוכחות הנכונה לכל שולחן עבודה או מדף.</span><span class="en">Real NASA satellite imagery. The perfect presence for any desk or shelf.</span></p>
+          <div class="pcard-ft">
+            <span class="pcard-pr">&#x20AA;999</span>
+            <a href="https://buy.stripe.com/REPLACE_CLASSIC" target="_blank" class="pcard-btn"><span class="he">לרכישה</span><span class="en">Purchase</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="pcard feat rv rv1">
+        <span class="pcard-flag he">הכי נמכר</span>
+        <span class="pcard-flag en">Best Seller</span>
+        <div class="pcard-img">
+          <video autoplay muted loop playsinline>
+            <source src="https://uk.movaglobes.store/cdn/shop/videos/c/vp/de800d576de6467eac766e4ce3dcb856/de800d576de6467eac766e4ce3dcb856.HD-720p-3.0Mbps-79604762.mp4?v=0" type="video/mp4">
+          </video>
+        </div>
+        <div class="pcard-body">
+          <span class="pcard-line"><span class="he">סיגנצ'ר · 6"</span><span class="en">Signature · 6"</span></span>
+          <h3 class="pcard-name"><span class="he">כדור הארץ עם עננים</span><span class="en">Earth with Clouds</span></h3>
+          <p class="pcard-desc"><span class="he">הגודל שמסב את כל המבטים. מספיק גדול בשביל להרשים — מספיק קומפקטי לכל חלל.</span><span class="en">The size that draws every eye. Large enough to impress — compact enough for any space.</span></p>
+          <div class="pcard-ft">
+            <span class="pcard-pr">&#x20AA;1,399</span>
+            <a href="https://buy.stripe.com/REPLACE_SIGNATURE" target="_blank" class="pcard-btn"><span class="he">לרכישה</span><span class="en">Purchase</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="pcard rv rv2">
+        <div class="pcard-img">
+          <video autoplay muted loop playsinline>
+            <source src="https://uk.movaglobes.store/cdn/shop/videos/c/vp/1cfd7e8c14c8425fb01422fedd1f5f0e/1cfd7e8c14c8425fb01422fedd1f5f0e.HD-720p-3.0Mbps-79605123.mp4?v=0" type="video/mp4">
+          </video>
+        </div>
+        <div class="pcard-body">
+          <span class="pcard-line"><span class="he">פרסטיג' · 8.5"</span><span class="en">Prestige · 8.5"</span></span>
+          <h3 class="pcard-name"><span class="he">כדור הארץ עם עננים</span><span class="en">Earth with Clouds</span></h3>
+          <p class="pcard-desc"><span class="he">הגלובוס שהופך לנושא השיחה. 8.5 אינץ׳ שמשתלטים על כל חדר.</span><span class="en">The globe that becomes the conversation. 8.5 inches that command any room.</span></p>
+          <div class="pcard-ft">
+            <span class="pcard-pr">&#x20AA;1,899</span>
+            <a href="https://buy.stripe.com/REPLACE_PRESTIGE" target="_blank" class="pcard-btn"><span class="he">לרכישה</span><span class="en">Purchase</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section id="vid" class="sec">
+  <div class="wrap">
+    <div class="vid-wrap">
+      <div class="vid-txt rv">
+        <span class="eyebrow he">פשוט תראה</span>
+        <span class="eyebrow en">Just Watch</span>
+        <h2 class="sec-h">
+          <span class="he">רגע אחד.<br>ואתה מבין.</span>
+          <span class="en">One moment.<br>Then you understand.</span>
+        </h2>
+        <div class="rule"></div>
+        <p class="sec-sub"><span class="he">אין הסבר שיחליף את מה שהעיניים רואות.</span><span class="en">No explanation replaces what the eyes see.</span></p>
+        <div class="vid-pts">
+          <div class="vid-pt"><span class="he">תמונות לוויין NASA — שכבות אמיתיות</span><span class="en">Real NASA satellite imagery — authentic layers</span></div>
+          <div class="vid-pt"><span class="he">מסתובב עם כל מקור אור, ללא חיבור לחשמל</span><span class="en">Spins with any light source — no power outlet needed</span></div>
+          <div class="vid-pt"><span class="he">אריזת מתנה פרמיום כלולה בכל הזמנה</span><span class="en">Premium gift packaging included with every order</span></div>
+        </div>
+      </div>
+      <div class="vid-frame rv rv1">
+        <video autoplay muted loop playsinline>
+          <source src="https://uk.movaglobes.store/cdn/shop/videos/c/vp/de800d576de6467eac766e4ce3dcb856/de800d576de6467eac766e4ce3dcb856.HD-720p-3.0Mbps-79604762.mp4?v=0" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OCCASIONS -->
+<section id="occ" class="sec">
+  <div class="wrap">
+    <div class="tc rv">
+      <span class="eyebrow he">לכל אירוע</span>
+      <span class="eyebrow en">For Every Occasion</span>
+      <h2 class="sec-h">
+        <span class="he">המתנה שמדברים עליה.</span>
+        <span class="en">The gift they talk about.</span>
+      </h2>
+      <div class="rule rule-c"></div>
+    </div>
+    <div class="occ-grid rv">
+      <div class="oc">
+        <span class="oc-n">01</span>
+        <h3 class="oc-t"><span class="he">לכבוד הפרישה</span><span class="en">Retirement</span></h3>
+        <p class="oc-d"><span class="he">מתנה שתישב על השולחן שנים. כל בוקר — תזכורת לכל מה שנבנה.</span><span class="en">Sits on the desk for years. Every morning — a reminder of everything built.</span></p>
+        <span class="oc-p he">מ-&#x20AA;999</span><span class="oc-p en">From &#x20AA;999</span>
+      </div>
+      <div class="oc">
+        <span class="oc-n">02</span>
+        <h3 class="oc-t"><span class="he">בר / בת מצווה</span><span class="en">Bar / Bat Mitzvah</span></h3>
+        <p class="oc-d"><span class="he">מתנה שגדלה עם הנער. יפה בחדר הילד, יפה יותר בחדר המבוגר.</span><span class="en">A gift that grows with them. Beautiful at 13, even better at 30.</span></p>
+        <span class="oc-p he">מ-&#x20AA;999</span><span class="oc-p en">From &#x20AA;999</span>
+      </div>
+      <div class="oc">
+        <span class="oc-n">03</span>
+        <h3 class="oc-t"><span class="he">יום הנישואין</span><span class="en">Anniversary</span></h3>
+        <p class="oc-d"><span class="he">כמו אהבה טובה — מסתובב ללא מאמץ, שנים אחר שנים.</span><span class="en">Like good love — spinning without effort, year after year.</span></p>
+        <span class="oc-p he">מ-&#x20AA;1,399</span><span class="oc-p en">From &#x20AA;1,399</span>
+      </div>
+      <div class="oc">
+        <span class="oc-n">04</span>
+        <h3 class="oc-t"><span class="he">קידום והצלחה</span><span class="en">Promotion</span></h3>
+        <p class="oc-d"><span class="he">"אתה בראש העולם." פשוטו כמשמעו.</span><span class="en">"You're on top of the world." Literally.</span></p>
+        <span class="oc-p he">מ-&#x20AA;999</span><span class="oc-p en">From &#x20AA;999</span>
+      </div>
+      <div class="oc">
+        <span class="oc-n">05</span>
+        <h3 class="oc-t"><span class="he">ראש השנה / חגים</span><span class="en">Rosh Hashana</span></h3>
+        <p class="oc-d"><span class="he">מתנה קורפורטיבית שמדברים עליה. לא עוד קופסת שוקולד שנשכחת.</span><span class="en">A corporate gift people actually talk about. Not another forgotten box of chocolates.</span></p>
+        <span class="oc-p he">חבילות &#xD7;10+</span><span class="oc-p en">Packages &#xD7;10+</span>
+      </div>
+      <div class="oc">
+        <span class="oc-n">06</span>
+        <h3 class="oc-t"><span class="he">חנוכת הבית</span><span class="en">Housewarming</span></h3>
+        <p class="oc-d"><span class="he">שיחה שמתחילה ברגע שהאורחים נכנסים. "מה זה?!" — שאלה שחוזרת.</span><span class="en">A conversation that starts the moment guests walk in. "What is that?!" — asked every time.</span></p>
+        <span class="oc-p he">מ-&#x20AA;999</span><span class="oc-p en">From &#x20AA;999</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="rev" class="sec">
+  <div class="wrap">
+    <div class="tc rv">
+      <span class="eyebrow he">מה אומרים</span>
+      <span class="eyebrow en">What They Say</span>
+      <h2 class="sec-h">
+        <span class="he">הלקוחות מדברים.</span>
+        <span class="en">Customers speak.</span>
+      </h2>
+      <div class="rule rule-c"></div>
+    </div>
+    <div class="rev-grid">
+      <div class="rc rv">
+        <span class="rc-q">"</span>
+        <p class="rc-txt">
+          <span class="he">קניתי כמתנת גמלאות לחבר ותיק. כולם בחדר עצרו לשאול מה זה. זו המתנה הכי טובה שנתתי בחיים.</span>
+          <span class="en">Bought as a retirement gift. Everyone in the room stopped to ask what it was. The best gift I have ever given.</span>
+        </p>
+        <div class="rc-rule"></div>
+        <p class="rc-by"><strong class="he">מיכל כ.</strong><strong class="en">Michal K.</strong><span class="he"> · תל אביב · גמלאות, 6"</span><span class="en"> · Tel Aviv · Retirement, 6"</span></p>
+      </div>
+      <div class="rc rv rv1">
+        <span class="rc-q">"</span>
+        <p class="rc-txt">
+          <span class="he">שלחנו 40 כדורים לראש השנה. כמות השיחות שקיבלנו הייתה פי עשרה מכל מתנה שנשלחה לפני.</span>
+          <span class="en">Sent 40 globes for Rosh Hashana. The calls we received were ten times more than any previous gift.</span>
+        </p>
+        <div class="rc-rule"></div>
+        <p class="rc-by"><strong class="he">דני א.</strong><strong class="en">Danny A.</strong><span class="he"> · מנהל שיווק · 40 יחידות</span><span class="en"> · Marketing Director · 40 units</span></p>
+      </div>
+      <div class="rc rv rv2">
+        <span class="rc-q">"</span>
+        <p class="rc-txt">
+          <span class="he">הכנסתי כדור לשלושה פרויקטים. כל לקוח שאל עליו לפני שעזב. עכשיו אני מזמינה ישיר.</span>
+          <span class="en">I placed a globe in three projects. Every client asked about it before leaving. Now I order direct.</span>
+        </p>
+        <div class="rc-rule"></div>
+        <p class="rc-by"><strong class="he">נועה ב.</strong><strong class="en">Noa B.</strong><span class="he"> · מעצבת פנים, תל אביב</span><span class="en"> · Interior Designer, Tel Aviv</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B2B -->
+<section id="b2b" class="sec">
+  <div class="wrap">
+    <div class="b2b-wrap">
+      <div class="b2b-l rv">
+        <span class="eyebrow he">לעסקים</span>
+        <span class="eyebrow en">For Business</span>
+        <h2 class="sec-h">
+          <span class="he">המתנה שסוגרת עסקאות.</span>
+          <span class="en">The gift that closes deals.</span>
+        </h2>
+        <div class="rule"></div>
+        <div class="b2b-pts">
+          <div class="b2b-pt"><span class="he">מינימום 5 יחידות עם הנחה של 10 עד 20 אחוז</span><span class="en">Minimum 5 units with 10 to 20 percent discount</span></div>
+          <div class="b2b-pt"><span class="he">קארד מותאם אישית לכל נמען</span><span class="en">Custom card for every recipient</span></div>
+          <div class="b2b-pt"><span class="he">משלוח ישיר לנמענים עם חשבונית מס</span><span class="en">Direct delivery to recipients with tax invoice</span></div>
+          <div class="b2b-pt"><span class="he">חבילות מוכנות לראש השנה, פסח וחנוכה</span><span class="en">Ready packages for Rosh Hashana, Passover and Hanukkah</span></div>
+        </div>
+      </div>
+      <div class="b2b-r rv rv1">
+        <span class="b2b-contact-label he">הצעת מחיר אישית</span>
+        <span class="b2b-contact-label en">Custom Quote</span>
+        <p class="b2b-contact-sub he">כל הזמנה קורפורטיבית מקבלת טיפול אישי ומחיר מותאם. נחזור אליכם תוך 24 שעות.</p>
+        <p class="b2b-contact-sub en">Every corporate order receives personal attention and tailored pricing. We'll respond within 24 hours.</p>
+        <div class="b2b-div"></div>
+        <div class="b2b-act">
+          <a href="mailto:info@kinetiqa.co.il?subject=הזמנה קורפורטיבית" class="b2b-btn">
+            <span class="he">שלחו פנייה עסקית</span><span class="en">Send B2B Inquiry</span>
+          </a>
+          <a href="https://wa.me/972XXXXXXXXX" target="_blank" class="b2b-ghost">
+            <span class="he">WhatsApp — מענה מהיר</span><span class="en">WhatsApp — Fast Response</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="cta" class="sec">
+  <div class="wrap cta-inner">
+    <span class="eyebrow rv he">מוכן להזמין?</span>
+    <span class="eyebrow rv en">Ready to Order?</span>
+    <h2 class="cta-h rv">
+      <span class="he">בחר את הגודל שלך.</span>
+      <span class="en">Choose your size.</span>
+    </h2>
+    <p class="cta-sub rv">
+      <span class="he">משלוח מהיר · 30 יום להחזרה · תשלום מאובטח</span>
+      <span class="en">Fast delivery · 30-day returns · Secured by Stripe</span>
+    </p>
+    <div class="pc-row rv">
+      <div class="pc">
+        <span class="pc-sz"><span class="he">קלאסיק 4.5"</span><span class="en">Classic 4.5"</span></span>
+        <span class="pc-pr">&#x20AA;999</span>
+        <a href="https://buy.stripe.com/REPLACE_CLASSIC" target="_blank" class="pc-b"><span class="he">לרכישה</span><span class="en">Purchase</span></a>
+      </div>
+      <div class="pc feat">
+        <span class="pc-sz"><span class="he">סיגנצ'ר 6" · הכי נמכר</span><span class="en">Signature 6" · Best Seller</span></span>
+        <span class="pc-pr">&#x20AA;1,399</span>
+        <a href="https://buy.stripe.com/REPLACE_SIGNATURE" target="_blank" class="pc-b"><span class="he">לרכישה</span><span class="en">Purchase</span></a>
+      </div>
+      <div class="pc">
+        <span class="pc-sz"><span class="he">פרסטיג' 8.5"</span><span class="en">Prestige 8.5"</span></span>
+        <span class="pc-pr">&#x20AA;1,899</span>
+        <a href="https://buy.stripe.com/REPLACE_PRESTIGE" target="_blank" class="pc-b"><span class="he">לרכישה</span><span class="en">Purchase</span></a>
+      </div>
+    </div>
+    <p class="cta-note rv">
+      <span class="he">כרטיסי אשראי ישראליים · Bit · PayPal · Visa · Mastercard</span>
+      <span class="en">Israeli credit cards · Bit · PayPal · Visa · Mastercard</span>
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div class="ft-brand">
+      <span class="ft-mark">Kinetiqa</span>
+      <p class="he">המפיץ הרשמי של MOVA Globes בישראל. כדורים מסתובבים פרמיום מכוח האור.</p>
+      <p class="en">The official MOVA Globes distributor in Israel. Premium self-rotating globes, powered by light.</p>
+    </div>
+    <div class="ft-col">
+      <h5 class="he">מוצרים</h5><h5 class="en">Products</h5>
+      <ul>
+        <li><a href="#products"><span class="he">קלאסיק 4.5"</span><span class="en">Classic 4.5"</span></a></li>
+        <li><a href="#products"><span class="he">סיגנצ'ר 6"</span><span class="en">Signature 6"</span></a></li>
+        <li><a href="#products"><span class="he">פרסטיג' 8.5"</span><span class="en">Prestige 8.5"</span></a></li>
+        <li><a href="#b2b"><span class="he">עסקים</span><span class="en">Business</span></a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h5 class="he">מידע</h5><h5 class="en">Info</h5>
+      <ul>
+        <li><a href="#how"><span class="he">איך זה עובד</span><span class="en">How It Works</span></a></li>
+        <li><a href="#occ"><span class="he">אירועים</span><span class="en">Occasions</span></a></li>
+        <li><a href="mailto:info@kinetiqa.co.il"><span class="he">צור קשר</span><span class="en">Contact</span></a></li>
+        <li><a href="#"><span class="he">מדיניות החזרה</span><span class="en">Returns</span></a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h5 class="he">עקבו</h5><h5 class="en">Follow</h5>
+      <div class="ft-soc">
+        <a href="https://instagram.com/movaglobes" target="_blank">IG</a>
+        <a href="https://facebook.com/MOVAGlobesOfficial" target="_blank">FB</a>
+        <a href="https://youtube.com/movaglobes" target="_blank">YT</a>
+      </div>
+      <p style="font-size:0.8rem;color:rgba(243,240,234,0.2);margin-top:1.2rem;font-weight:300;font-family:'Assistant',sans-serif">info@kinetiqa.co.il</p>
+    </div>
+  </div>
+  <div class="ft-div"></div>
+  <div class="ft-bot">
+    <span>&#xA9; 2026 Kinetiqa · MOVA&#xAE; Authorized Distributor</span>
+    <span>MOVA&#xAE; is a registered trademark of TurtleTech Design, Inc. · Authorized Reseller</span>
+  </div>
+</footer>
+
+<script>
+/* ── Intro ── */
+const intro = document.getElementById('intro');
+setTimeout(() => {
+  intro.classList.add('out');
+  document.getElementById('heroH').classList.add('la');
+}, 1200);
+
+/* ── Cursor ── */
+const cDot = document.getElementById('c-dot');
+const cRing = document.getElementById('c-ring');
+let mx = -200, my = -200, rx = -200, ry = -200;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cDot.style.transform = `translate(${mx}px,${my}px)`;
+});
+(function loop() {
+  rx += (mx - rx) * 0.09;
+  ry += (my - ry) * 0.09;
+  cRing.style.transform = `translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('a,button,.pcard,.oc,.rc').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+});
+
+/* cursor dark/light detection */
+const dkSecs = document.querySelectorAll('#hero,#stm,#vid,#b2b,#cta,footer,.mar-wrap');
+function checkDark() {
+  const anyDark = [...dkSecs].some(s => {
+    const r = s.getBoundingClientRect();
+    return r.top <= 80 && r.bottom >= 80;
+  });
+  document.body.classList.toggle('dk', anyDark);
+}
+window.addEventListener('scroll', checkDark, { passive: true });
+checkDark();
+
+/* ── Scroll progress ── */
+const spf = document.getElementById('spf');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = window.scrollY / (h.scrollHeight - h.clientHeight) * 100;
+  spf.style.height = pct + '%';
+}, { passive: true });
+
+/* ── Navbar ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('solid', window.scrollY > window.innerHeight * 0.8);
+}, { passive: true });
+
+/* ── Language ── */
+document.getElementById('langBtn').addEventListener('click', function () {
+  const h = document.documentElement;
+  if (h.lang === 'he') {
+    h.lang = 'en'; h.dir = 'ltr'; this.textContent = 'עב';
+  } else {
+    h.lang = 'he'; h.dir = 'rtl'; this.textContent = 'EN';
+  }
+});
+
+/* ── Scroll reveal ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+/* ── Hero parallax ── */
+const heroImg = document.getElementById('heroImg');
+if (heroImg && window.innerWidth > 960) {
+  window.addEventListener('scroll', () => {
+    heroImg.style.transform = `scale(1.1) translateY(${window.scrollY * 0.15}px)`;
+  }, { passive: true });
+}
+
+/* globe engine removed — using real product photography */
+
+/* ── Magnetic buttons ── */
+document.querySelectorAll('.btn-fill,.nav-shop,.b2b-btn').forEach(btn => {
+  btn.addEventListener('mousemove', function (e) {
+    const r = this.getBoundingClientRect();
+    const ox = (e.clientX - r.left - r.width / 2) * 0.18;
+    const oy = (e.clientY - r.top - r.height / 2) * 0.18;
+    this.style.transform = `translate(${ox}px,${oy}px)`;
+  });
+  btn.addEventListener('mouseleave', function () {
+    this.style.transform = '';
+  });
+});
+
+/* ── Hero Particles ── */
+(function () {
+  const canvas = document.getElementById('heroCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = canvas.parentElement.offsetWidth;
+    canvas.height = canvas.parentElement.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  const pts = Array.from({ length: 140 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.4 + 0.2,
+    vx: (Math.random() - 0.5) * 0.00012,
+    vy: (Math.random() - 0.5) * 0.00006,
+    gold: Math.random() < 0.18,
+    a: Math.random() * 0.45 + 0.08,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  let t = 0;
+  function draw() {
+    t += 0.008;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pts.forEach(p => {
+      p.x = (p.x + p.vx + 1) % 1;
+      p.y = (p.y + p.vy + 1) % 1;
+      const pulse = Math.sin(t + p.phase) * 0.18 + 0.82;
+      ctx.beginPath();
+      ctx.arc(p.x * canvas.width, p.y * canvas.height, p.r * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = p.gold
+        ? `rgba(184,149,78,${p.a * pulse})`
+        : `rgba(243,240,234,${p.a * 0.55 * pulse})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── 3D Card Tilt ── */
+if (window.innerWidth > 960) {
+  document.querySelectorAll('.pcard').forEach(card => {
+    card.addEventListener('mousemove', function (e) {
+      const r = this.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      this.style.transition = 'border-color 0.4s, box-shadow 0.4s, transform 0.08s';
+      this.style.transform = `perspective(900px) rotateY(${x * 13}deg) rotateX(${-y * 9}deg) translateZ(14px) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', function () {
+      this.style.transition = 'border-color 0.4s, box-shadow 0.4s, transform 0.7s cubic-bezier(0.22,1,0.36,1)';
+      this.style.transform = '';
+    });
+  });
+}
+
+/* ── Counter Animation ── */
+function countUp(el, target, suffix, duration) {
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min((now - t0) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(ease * target) + suffix;
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+const statObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const numEl = entry.target.querySelector('.hs-n');
+    if (numEl && numEl.textContent.trim() === '30+') {
+      countUp(numEl, 30, '+', 1800);
+    }
+    statObs.unobserve(entry.target);
+  });
+}, { threshold: 0.7 });
+document.querySelectorAll('.hero-stats > div').forEach(el => statObs.observe(el));
+
+/* ── Mouse Spotlight on dark sections ── */
+(function () {
+  const darkSecs = document.querySelectorAll('#stm,#vid,#b2b,#cta');
+  darkSecs.forEach(sec => {
+    const spot = document.createElement('div');
+    spot.className = 'sec-spotlight';
+    sec.insertBefore(spot, sec.firstChild);
+
+    let active = false;
+    sec.addEventListener('mouseenter', () => { active = true;  spot.style.opacity = '1'; });
+    sec.addEventListener('mouseleave', () => { active = false; spot.style.opacity = '0'; });
+
+    window.addEventListener('mousemove', e => {
+      if (!active) return;
+      const r = sec.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      spot.style.background =
+        `radial-gradient(700px circle at ${x}px ${y}px, rgba(184,149,78,0.09) 0%, transparent 62%)`;
+    }, { passive: true });
+  });
+})();
+
+/* ── Marquee scroll velocity ── */
+(function () {
+  const track = document.querySelector('.mar-track');
+  if (!track) return;
+  let lastY = 0, vel = 0, speed = 42;
+  window.addEventListener('scroll', () => {
+    const dy = window.scrollY - lastY;
+    lastY = window.scrollY;
+    vel = dy;
+    const newSpeed = Math.max(8, 42 - Math.abs(vel) * 1.4);
+    track.style.animationDuration = newSpeed + 's';
+  }, { passive: true });
+})();
+
+/* ── Gold rule sweep on reveal ── */
+document.querySelectorAll('.rule').forEach(r => {
+  r.style.width = '0';
+  r.style.transition = 'width 0.9s cubic-bezier(0.22,1,0.36,1) 0.3s';
+  const ruleObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.width = '36px';
+        ruleObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  ruleObs.observe(r);
+});
+</script>
+</body>
+</html>
